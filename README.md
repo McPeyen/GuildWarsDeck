@@ -45,9 +45,10 @@ If no `Gw.exe` is found, the tool offers a from-scratch install:
 2. closes Steam, adds a "Guild Wars" non-Steam shortcut for it with a
    Proton compatibility tool forced (newest GE-Proton if present, else
    Proton Experimental), restarts Steam
-3. **you** launch "Guild Wars" from the library and click through the
-   ArenaNet installer; almost immediately it creates and opens the game
-   client (Gw.exe), which starts downloading the game — leave it running
+3. the tool launches the "Guild Wars" shortcut for you — you **don't** need
+   to start it from the library. When ArenaNet's installer window opens, just
+   click through it; almost immediately it creates and opens the game client
+   (Gw.exe), which starts downloading the game — leave it running
 4. the tool detects the running `Gw.exe` inside the shortcut's new prefix,
    closes it (the download resumes on the next launch), repoints the same
    Steam shortcut at the installed `Gw.exe` (same appid, so the prefix is
@@ -99,17 +100,22 @@ log at `~/gwtoolbox-update.log`; previous DLL kept as `GWToolbox.asi.bak`).
 ## Component sources
 
 - GWToolbox: <https://github.com/gwdevhub/GWToolboxpp> (latest release, auto-updated)
-- Ultimate ASI Loader: <https://github.com/ThirteenAG/Ultimate-ASI-Loader> (pinned v9.7.2)
-- gMod: <https://github.com/gwdevhub/gMod> (pinned v1.9.0.3)
-- Texture packs: **not bundled** — download them yourself (see below)
+- Ultimate ASI Loader: <https://github.com/ThirteenAG/Ultimate-ASI-Loader> (latest release; falls back to v9.7.2 if GitHub is unreachable)
+- gMod: <https://github.com/gwdevhub/gMod> (latest release; falls back to v1.9.0.3 if GitHub is unreachable)
+- Texture packs: **not bundled** — auto-downloaded from the authors' MEGA links, or grab them yourself (see below)
 
 ## Recommended texture packs
 
 These are community-made packs by their original authors. This repo does **not**
-redistribute them — download the `.tpf` files from the official Guild Wars Wiki
-pages below and drop them into the `mods/` folder next to the script, then run
-option 1 or 2 and answer **yes** to "Install Recommended Mods". If a pack is
-missing the tool just skips it.
+redistribute them. When you answer **yes** to "Install Recommended Mods", the
+tool makes a **best-effort attempt to download them for you** from the authors'
+public MEGA links (decrypting them locally with `mega_get.py`, which needs only
+`python3` + `openssl` — both already on a Steam Deck) and caches them in `mods/`.
+
+If that auto-download fails (MEGA link moved, no network, etc.) the tool just
+skips the pack and tells you to grab it manually: download the `.tpf` from the
+official Guild Wars Wiki page below, drop it into the `mods/` folder next to the
+script, and re-run. Everything else still installs.
 
 | Pack | Put this file in `mods/` | Download (author's page) |
 |---|---|---|

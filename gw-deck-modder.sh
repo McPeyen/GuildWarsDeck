@@ -10,20 +10,31 @@
 #                  (WriteProcessMemory error 299), so we sideload instead.
 #   GWToolbox.asi  GWToolboxdll (latest gwdevhub release) — the in-game overlay.
 #   d3d9.dll       gMod (texture mod loader) + d3dx9_43.dll helper.   [optional]
-#   *.tpf          texture packs from this package's mods/ folder,    [optional]
+#   *.tpf          recommended texture packs, auto-downloaded from the  [optional]
+#                  authors' MEGA links into mods/ (mega_get.py) and
 #                  registered in modlist.txt (CRLF, Windows paths).
 # Plus a launch wrapper at ~/launch-gw-with-toolbox.sh that sets WINEDLLOVERRIDES
 # (Wine prefers its builtin version.dll/d3d9.dll otherwise) and auto-updates
 # GWToolbox.asi from GitHub before each launch.
 set -u
 
-ASI_LOADER_TAG="v9.7.2"
-GMOD_TAG="v1.9.0.3"
+# ASI Loader and gMod are fetched from their latest GitHub release; these tags
+# are only the fallback if the GitHub API can't be reached.
+ASI_LOADER_FALLBACK="v9.7.2"
+GMOD_FALLBACK="v1.9.0.3"
 GW_SETUP_URL="https://cloudfront.guildwars2.com/client/GwSetup.exe"
+
+# Recommended texture packs — public MEGA links (best-effort auto-download via
+# mega_get.py; falls back to the README instructions if a download fails).
+declare -A TPF_MEGA_URL=(
+    ["Minimalus UI v2.1.tpf"]="https://mega.nz/file/zhRnAaQS#Jw8Yjb41IiZPvq-RyQB_VBVEUkSf4gVVld1WK5K55oc"
+    ["Borderless Cartography Made Easy 2015 1.3.tpf"]="https://mega.nz/#!97gyiILI!2GhWLi-g5DlA_wDH7qEwcxTw_OsA4Zx0UMiqWydxOWU"
+)
 GAME_NAME="Guild Wars® Reforged"   # proper Steam title of the ArenaNet edition
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MODS_DIR="$HERE/mods"
+MEGA_GET="$HERE/mega_get.py"
 PYHELP="$HERE/steam-shortcuts.py"
 MANIFEST="$HOME/.gw-deck-modder-manifest"
 WRAPPER="$HOME/launch-gw-with-toolbox.sh"
@@ -229,12 +240,38 @@ fetch() { # fetch url dest
     curl -sfL --max-time 120 -o "$2" "$1"
 }
 
+latest_tag() { # repo  ->  latest release tag on stdout (empty on failure)
+    curl -sf --max-time 15 "https://api.github.com/repos/$1/releases/latest" \
+        | grep -m1 '"tag_name"' | cut -d'"' -f4
+}
+
+# Best-effort: make sure a recommended texture pack is present in MODS_DIR,
+# downloading it from its public MEGA link if missing. Returns 0 if the file
+# ends up available, 1 otherwise (caller then points the user at the README).
+# Downloads are cached in MODS_DIR so this only ever runs once per pack.
+ensure_tpf() { # pack-filename
+    local name="$1" url="${TPF_MEGA_URL[$1]:-}"
+    [ -f "$MODS_DIR/$name" ] && return 0
+    [ -n "$url" ] && command -v python3 >/dev/null 2>&1 && [ -f "$MEGA_GET" ] || return 1
+    mkdir -p "$MODS_DIR"
+    note "Fetching texture pack from MEGA: $name"
+    python3 "$MEGA_GET" "$url" "$MODS_DIR/$name" >&2 || return 1
+    # TPF magic is f4 74 a7 3b; reject anything that didn't decrypt cleanly.
+    local magic; magic=$(head -c4 "$MODS_DIR/$name" 2>/dev/null | od -An -tx1 | tr -d ' \n')
+    [ "$magic" = "f474a73b" ] && return 0
+    note "Downloaded $name failed format check — discarding."
+    rm -f "$MODS_DIR/$name"
+    return 1
+}
+
 download_all() { # $1 = tmpdir, $2 = want_gmod (1/empty)
     local tmp="$1" want_gmod="$2"
     echo "Downloading components..."
 
-    note "Ultimate ASI Loader $ASI_LOADER_TAG"
-    fetch "https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/$ASI_LOADER_TAG/Ultimate-ASI-Loader.zip" \
+    local asi_tag; asi_tag=$(latest_tag ThirteenAG/Ultimate-ASI-Loader)
+    [ -n "$asi_tag" ] || { asi_tag="$ASI_LOADER_FALLBACK"; note "GitHub API unreachable — using pinned ASI Loader $asi_tag"; }
+    note "Ultimate ASI Loader $asi_tag"
+    fetch "https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download/$asi_tag/Ultimate-ASI-Loader.zip" \
         "$tmp/asiloader.zip" || ui_error "Download failed: Ultimate ASI Loader (check internet)."
     ( cd "$tmp" && unzip -o -q asiloader.zip dinput8.dll ) \
         || ui_error "Ultimate ASI Loader zip did not contain dinput8.dll."
@@ -253,10 +290,12 @@ download_all() { # $1 = tmpdir, $2 = want_gmod (1/empty)
     note "GWToolbox $tag OK"
 
     if [ -n "$want_gmod" ]; then
-        note "gMod $GMOD_TAG"
-        fetch "https://github.com/gwdevhub/gMod/releases/download/$GMOD_TAG/gMod.dll" \
+        local gmod_tag; gmod_tag=$(latest_tag gwdevhub/gMod)
+        [ -n "$gmod_tag" ] || { gmod_tag="$GMOD_FALLBACK"; note "GitHub API unreachable — using pinned gMod $gmod_tag"; }
+        note "gMod $gmod_tag"
+        fetch "https://github.com/gwdevhub/gMod/releases/download/$gmod_tag/gMod.dll" \
             "$tmp/d3d9.dll" || ui_error "Download failed: gMod.dll."
-        fetch "https://github.com/gwdevhub/gMod/releases/download/$GMOD_TAG/d3dx9_43.dll" \
+        fetch "https://github.com/gwdevhub/gMod/releases/download/$gmod_tag/d3dx9_43.dll" \
             "$tmp/d3dx9_43.dll" || ui_error "Download failed: d3dx9_43.dll."
     fi
 }
@@ -472,12 +511,12 @@ Use option 1 to install $GAME_NAME."
         want_gmod=1
         local t
         for t in "Minimalus UI v2.1.tpf" "Borderless Cartography Made Easy 2015 1.3.tpf"; do
-            if [ -f "$MODS_DIR/$t" ]; then
+            if ensure_tpf "$t"; then
                 tpfs+=("$t")
             else
-                echo "  NOTE: $t not found in $MODS_DIR — skipping." >&2
-                echo "        These community packs aren't bundled; download links are in README.md" >&2
-                echo "        (\"Recommended texture packs\"). Drop the .tpf into mods/ and re-run." >&2
+                echo "  NOTE: couldn't fetch $t automatically — skipping it." >&2
+                echo "        Download it from the link in README.md (\"Recommended texture packs\")," >&2
+                echo "        drop the .tpf into $MODS_DIR, then re-run. Everything else still installs." >&2
             fi
         done
     fi
