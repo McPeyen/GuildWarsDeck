@@ -1,0 +1,12 @@
+# Community texture packs are not redistributed here — users download them
+# themselves into mods/ (see README "Recommended texture packs").
+mods/*.tpf
+
+# Local backups the tool creates
+*.gwdm-bak
+*.pre-gwdm
+*.bak
+
+# OS / editor cruft
+.DS_Store
+*.swp
