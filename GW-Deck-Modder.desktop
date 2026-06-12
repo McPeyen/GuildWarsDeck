@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=GW Deck Modder
-Comment=Install GWToolbox + mods for Guild Wars (Reforged) on Steam Deck
-Icon=steam
-Exec=bash -c "curl -fsSL https://raw.githubusercontent.com/McPeyen/GuildWarsDeck/main/install.sh | bash"
-Terminal=true
-Categories=Game;

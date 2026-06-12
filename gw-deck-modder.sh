@@ -18,6 +18,8 @@
 # GWToolbox.asi from GitHub before each launch.
 set -u
 
+VERSION="1.0"
+
 # ASI Loader and gMod are fetched from their latest GitHub release; these tags
 # are only the fallback if the GitHub API can't be reached.
 ASI_LOADER_FALLBACK="v9.7.2"
@@ -54,6 +56,7 @@ banner() {
    Guild Wars (Reforged) + GWToolbox + gMod  -  Steam Deck setup
   =============================================================
 ART
+    echo "                                                  v$VERSION"
     echo
 }
 

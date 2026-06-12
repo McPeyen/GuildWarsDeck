@@ -20,8 +20,8 @@ curl -fsSL https://raw.githubusercontent.com/McPeyen/GuildWarsDeck/main/install.
 ```
 
 **B. Double-click installer (Decky-style).** Download
-**[`GW-Deck-Modder.desktop`](https://raw.githubusercontent.com/McPeyen/GuildWarsDeck/main/GW-Deck-Modder.desktop)**,
-then:
+**[`GW-Deck-Modder.desktop`](https://github.com/McPeyen/GuildWarsDeck/releases/latest/download/GW-Deck-Modder.desktop)**
+(from the latest release), then:
 
 1. *(Firefox only)* it may save as `GW-Deck-Modder.desktop.download` — rename it
    back to `GW-Deck-Modder.desktop`.
