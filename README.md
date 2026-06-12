@@ -9,13 +9,34 @@ Steam Deck (or any Linux + Steam box). Installs:
   **Cartography Made Easy** (borderless, fully-explored mission map)
 - A **launch wrapper** that keeps GWToolbox auto-updated from GitHub
 
-## Use
+## Install
 
-Desktop Mode, in a Konsole window, with internet:
+You don't need to clone this repo. In **Desktop Mode**, with internet, pick one:
+
+**A. One-liner (easiest).** Open Konsole and paste:
 
 ```
-bash gw-deck-modder.sh
+curl -fsSL https://raw.githubusercontent.com/McPeyen/GuildWarsDeck/main/install.sh | bash
 ```
+
+**B. Double-click installer (Decky-style).** Download
+**[`GW-Deck-Modder.desktop`](https://raw.githubusercontent.com/McPeyen/GuildWarsDeck/main/GW-Deck-Modder.desktop)**,
+then:
+
+1. *(Firefox only)* it may save as `GW-Deck-Modder.desktop.download` — rename it
+   back to `GW-Deck-Modder.desktop`.
+2. Move it to your Desktop, right-click → **Properties → Permissions → "Is
+   executable"** (or `chmod +x` it), then double-click to run. If KDE warns the
+   file is untrusted, choose **Continue / Execute**.
+
+Both do the same thing: download the tool into `~/gw-deck-modder/` and open its
+menu in a terminal. Re-running either refreshes the tool to the latest version.
+No root/sudo is used and nothing is installed system-wide.
+
+If you'd rather grab the files manually, download the repo and run
+`bash gw-deck-modder.sh` from the `gw-deck-modder/` folder.
+
+## Menu
 
 Everything happens in the terminal — a menu offers:
 
